@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AP Language Semester 1 Final Review</title>
+<style>
+body{margin:0;font-family:Segoe UI,sans-serif;background:#0f2027;color:white}
+.overlay{min-height:100vh;display:flex;justify-content:center;align-items:center}
+.quiz-container{background:#111;padding:30px;border-radius:20px;width:90%;max-width:1000px}
+.stats{display:flex;justify-content:space-between;margin-bottom:20px;font-weight:bold}
+.option{background:#222;padding:14px;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.option:hover{background:#333}
+.correct{background:#1b5e20}
+.wrong{background:#7f0000}
+#explanation{margin-top:15px;padding:15px;background:#000;border-radius:10px}
+.controls{display:flex;justify-content:space-between}
+button{padding:10px 18px;border:none;border-radius:10px;font-size:1rem;cursor:pointer}
+#finalScreen{display:none;text-align:center}
+</style>
+</head>
+<body>
+<div class="overlay">
+<div class="quiz-container">
+<h1>AP Language & Composition – Semester 1 Review</h1>
+<div class="stats">
+✔ <span id="correct">0</span>
+✘ <span id="wrong">0</span>
+⏳ <span id="time">60</span>s
+📘 <span id="left">150</span> left
+</div>
+<div id="quizScreen">
+<div id="question"></div>
+<div id="options"></div>
+<div id="explanation"></div>
+</div>
+<div id="finalScreen">
+<h2>Review Complete</h2>
+<p>Correct: <span id="finalCorrect"></span></p>
+<p>Wrong: <span id="finalWrong"></span></p>
+<p>Score: <span id="finalScore"></span>%</p>
+</div>
+<div class="controls">
+<button onclick="nextQuestion()">Next</button>
+<button onclick="resetQuiz()">Reset</button>
+</div>
+</div>
+</div>
+
+<script>
+let index=0, correct=0, wrong=0, time=60, timer;
+const questions = [
+{q:"Horatian satire is best described as:",o:["Harsh and angry","Light and humorous","Bitter","Cruel"],a:1,e:"Horatian satire gently mocks human flaws."},
+{q:"Juvenalian satire is:",o:["Playful","Harsh and moralistic","Optimistic","Lighthearted"],a:1,e:"Juvenalian satire condemns vice through harsh criticism."},
+{q:"A parody primarily does what?",o:["Entertains only","Imitates to mock","Explains facts","Persuades logically"],a:1,e:"Parody imitates a subject to ridicule or critique it."},
+{q:"A syllogism is a form of:",o:["Narration","Deductive reasoning","Description","Figurative language"],a:1,e:"Syllogisms use deductive logic."},
+{q:"Which term means exaggeration for effect?",o:["Understatement","Hyperbole","Irony","Paradox"],a:1,e:"Hyperbole exaggerates deliberately."}
+];
+
+function startTimer(){
+ clearInterval(timer);
+ time=60;
+ document.getElementById("time").innerText=time;
+ timer=setInterval(()=>{
+  time--;
+  document.getElementById("time").innerText=time;
+  if(time===0) clearInterval(timer);
+ },1000);
+}
+
+function loadQuestion(){
+ startTimer();
+ document.getElementById("left").innerText=questions.length-index;
+ const q=questions[index];
+ document.getElementById("question").innerText=q.q;
+ document.getElementById("options").innerHTML=q.o.map((o,i)=>`<div class="option" onclick="choose(${i})">${o}</div>`).join("");
+ document.getElementById("explanation").innerText="";
+}
+
+function choose(i){
+ clearInterval(timer);
+ const q=questions[index];
+ const opts=document.querySelectorAll(".option");
+ opts[q.a].classList.add("correct");
+ if(i!==q.a){opts[i].classList.add("wrong");wrong++;} else correct++;
+ document.getElementById("correct").innerText=correct;
+ document.getElementById("wrong").innerText=wrong;
+ document.getElementById("explanation").innerText=q.e;
+}
+
+function nextQuestion(){
+ if(index<questions.length-1){index++;loadQuestion();}
+ else{
+  document.getElementById("quizScreen").style.display="none";
+  document.getElementById("finalScreen").style.display="block";
+  document.getElementById("finalCorrect").innerText=correct;
+  document.getElementById("finalWrong").innerText=wrong;
+  document.getElementById("finalScore").innerText=Math.round((correct/questions.length)*100);
+ }
+}
+
+function resetQuiz(){
+ index=correct=wrong=0;
+ document.getElementById("quizScreen").style.display="block";
+ document.getElementById("finalScreen").style.display="none";
+ loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
